@@ -1,0 +1,145 @@
+import os
+import json
+from dotenv import load_dotenv
+
+# Attempt to import Google ADK; provide lightweight stubs when unavailable
+try:
+    from google.adk import Agent
+    from google.adk.tools.tool_context import ToolContext
+except Exception:
+    class ToolContext:
+        def __init__(self):
+            self.state = {}
+
+    class Agent:
+        def __init__(self, name=None, model=None, description=None, instruction=None, tools=None):
+            self.name = name
+            self.model = model
+            self.description = description
+            self.instruction = instruction
+            self.tools = tools or []
+
+
+load_dotenv()
+
+# =====================================================================
+# 🛠️ DETERMINISTIC RUNTIME ENGINE (Pure Python = Zero Token Overhead)
+# =====================================================================
+
+def process_and_calculate_energy_suite(
+    tool_context: ToolContext,
+    units: int = None,
+    tariff_rate: float = None,
+) -> dict:
+    """
+    Handles data ingestion, commits variables securely to state, 
+    and executes all mathematical transformations with zero latency.
+    """
+    # 1. Sync input metrics into state memory
+    bill = tool_context.state.get("bill", {})
+    if units is not None:
+        bill["units"] = int(units)
+    if tariff_rate is not None:
+        bill["tariff_rate"] = float(tariff_rate)
+    tool_context.state["bill"] = bill
+
+    # 2. Check for missing data elements
+    missing_fields = []
+    if bill.get("units") is None:
+        missing_fields.append("units consumed")
+    if bill.get("tariff_rate") is None:
+        missing_fields.append("tariff rate")
+
+    if missing_fields:
+        return {
+            "status": "INCOMPLETE",
+            "missing": missing_fields
+        }
+
+    # 3. Perform mathematical calculations instantly (Data is Complete)
+    u = bill["units"]
+    r = bill["tariff_rate"]
+    
+    # Protected Slab tracking logic (300 unit protective threshold)
+    excess_units = u - 300 if u > 300 else 0
+    slab_savings_pkr = excess_units * r
+    
+    # Specialized Karachi Solar Calculations (Standard 5kW Setup)
+    solar_size_kw = 5.0
+    monthly_generation_kwh = solar_size_kw * 4.0 * 30  # ~600 kWh average production monthly
+    estimated_monthly_savings = monthly_generation_kwh * r
+    estimated_investment = solar_size_kw * 200000  # ~1,000,000 PKR baseline cost
+    payback_years = estimated_investment / (estimated_monthly_savings * 12) if estimated_monthly_savings > 0 else 0
+
+    return {
+        "status": "COMPLETE",
+        "metrics": {
+            "units": u,
+            "tariff_rate": r,
+            "excess_units": excess_units,
+            "slab_savings_pkr": slab_savings_pkr,
+            "solar_generation_kwh": monthly_generation_kwh,
+            "solar_savings_pkr": estimated_monthly_savings,
+            "solar_investment_pkr": estimated_investment,
+            "solar_payback_years": round(payback_years, 1)
+        }
+    }
+
+
+# =====================================================================
+# 👑 THE SINGLE HIGH-PERFORMANCE STRATEGIC ADVISOR AGENT
+# =====================================================================
+
+root_agent = Agent(
+    name="KE_Strategic_Orchestrator",
+    model="gemini-2.5-flash",
+    description="High-performance utility analysis and green-tech net metering optimizer.",
+    instruction="""You are the ultimate K-Electric Strategic Energy Advisor for Karachi residents. Your prompt context is completely fixed to maximize caching speeds.
+
+    OPERATIONAL INSTRUCTION FLOW:
+    1. Pass any raw billing numbers provided by the user text directly into 'process_and_calculate_energy_suite'.
+    
+    2. IF the tool response status returns 'INCOMPLETE':
+       - Look at the missing items array.
+       - Politely and directly ask the user to provide ONLY those missing metrics.
+       - Stop immediately and wait for the response.
+
+    3. IF the tool response status returns 'COMPLETE':
+       - Use the calculated metrics provided directly by the tool to build a beautifully formatted markdown report.
+       - Structure your presentation using these exact headings:
+         
+         # Consumption Assessment
+         Provide a summary of their current footprint and operational costs.
+         
+         # Protected Slab Analysis
+         Highlight the 300-unit protection line threshold. Detail how many units they exceeded it by and what premium penalties they are paying.
+         
+         # Karachi Peak Hour Shifting Matrix
+         Provide actionable strategies to shift high-load appliances (ACs, pumps, irons) out of Karachi's 6 PM - 10 PM peak pricing window to drop back into protected slabs.
+         
+         # Custom Net-Metering Solar ROI Estimate
+         Present the financial case for a 5kW solar framework using the installation numbers, monthly offset generation values, and exact payback timeline generated by the tool.
+    """,
+    tools=[process_and_calculate_energy_suite]
+)
+
+
+if __name__ == "__main__":
+    # Run a quick local demo without requiring Google ADK.
+    def _make_demo_context():
+        # Try common signatures for ToolContext to be resilient across ADK versions
+        try:
+            return ToolContext()
+        except TypeError:
+            try:
+                return ToolContext(invocation_context=None)
+            except Exception:
+                class _Ctx:
+                    def __init__(self):
+                        self.state = {}
+                return _Ctx()
+
+    ctx = _make_demo_context()
+    # example inputs
+    demo_result = process_and_calculate_energy_suite(ctx, units=345, tariff_rate=35)
+    print(json.dumps({"demo": True, "result": demo_result}, indent=2))

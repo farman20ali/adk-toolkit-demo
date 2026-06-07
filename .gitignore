@@ -1,0 +1,42 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# ADK specific
+.adk/
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+
+# Python packaging / build
+build/
+dist/
+*.egg-info/
+
+# Caches and test outputs
+.pytest_cache/
+.mypy_cache/
+
+# Private keys and database files
+*.pem
+*.key
+*.sqlite3
+
+# Logs
+*.log

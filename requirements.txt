@@ -1,0 +1,3 @@
+google-adk
+python-dotenv
+pillow # For handling image inputs later
